@@ -2,22 +2,25 @@
 # -*- coding: utf-8 -*-
 """场景一 Agent 工具层（截图 3.3 节的 7 个工具）。
 
-所有工具均为本地可运行的纯标准库实现；生产环境可将本模块替换为真实系统的 API 适配器。
+数据访问统一走 mes_adapter.MESAdapter：
+  - local 后端：读本地 CSV（教学模拟，默认，零依赖可复现）
+  - http  后端：通过 REST 调用真实 MES，切换只改配置、不动本文件
 每次调用都写入 ToolRegistry.log，供 3.4 节“调用顺序”与“四级检索”验收使用。
 """
 from __future__ import annotations
 
-import csv
 import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from mes_adapter import MESAdapter, build_adapter
+
 RETRIEVAL_LEVELS = ["前缀匹配", "严格匹配", "语义相似", "人工查询"]
 
 
 class ToolRegistry:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, adapter: MESAdapter | None = None):
         self.root = Path(root)
         self.data_dir = self.root / "data"
         self.output_dir = self.root / "outputs"
@@ -28,19 +31,19 @@ class ToolRegistry:
         if self.mes_path.exists():
             self.mes_log = json.loads(self.mes_path.read_text(encoding="utf-8"))
 
-        self.equipment = self._load("equipment_master.csv")
-        self.manual = self._load("maintenance_manual.csv")
-        self.work_orders = self._load("work_orders.csv")
-        self.spare_parts = self._load("spare_parts.csv")
-        self.telemetry = self._load("telemetry_synthetic.csv")
+        # 数据入口：外部可注入适配器；未注入则按配置/环境变量构建
+        self.adapter = adapter or build_adapter(self.root)
+        self.equipment = self.adapter.load_table("equipment_master")
+        self.manual = self.adapter.load_table("maintenance_manual")
+        self.work_orders = self.adapter.load_table("work_orders")
+        self.spare_parts = self.adapter.load_table("spare_parts")
+        self.telemetry = self.adapter.load_table("telemetry_synthetic")
 
     # ------------------------------------------------------------ 基础工具
-    @staticmethod
-    def _load(filename: str) -> list[dict[str, str]]:
-        with (Path(__file__).resolve().parent.parent / "data" / filename).open(
-            newline="", encoding="utf-8-sig"
-        ) as fh:
-            return list(csv.DictReader(fh))
+    @property
+    def data_source(self) -> dict[str, Any]:
+        """数据源自述，供回答依据标注与审计使用。"""
+        return self.adapter.describe()
 
     def _record(
         self,
@@ -327,14 +330,31 @@ class ToolRegistry:
             "fault_code": draft.get("fault_code"),
             "approver": approver,
             "written_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "note": "人工审批通过后写入 MES（本地模拟）",
+            "backend": self.adapter.backend,
+            "is_real_mes": self.adapter.is_real_mes,
         }
+        # 通过适配层写入：local 走审计，http 走真实 MES REST API
+        try:
+            receipt = self.adapter.post_work_order(entry)
+        except Exception as exc:  # 网络/远端错误必须真实暴露，不能假装写入成功
+            self._record("approve_work_order", args, "人工审批",
+                         f"写入 MES 失败，转人工: {exc}")
+            return {
+                "status": "write_failed", "retrieval_level": "人工审批",
+                "error": f"写入 MES 失败：{exc}", "escalate": True,
+            }
+        entry["mode"] = receipt.get("mode")
+        entry["remote_receipt"] = receipt.get("remote_receipt")
+        entry["note"] = (
+            "人工审批通过后经 REST API 写入真实 MES"
+            if self.adapter.is_real_mes else "人工审批通过后写入 MES（本地审计）"
+        )
         self.mes_log.append(entry)
         self.mes_path.write_text(
             json.dumps(self.mes_log, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         self._record("approve_work_order", args, "人工审批",
-                     f"审批通过，写入 MES: {work_order_id}")
+                     f"审批通过，写入 MES({self.adapter.backend}): {work_order_id}")
         return {"status": "POSTED", "entry": entry, "retrieval_level": "人工审批",
                 "escalate": False}
 

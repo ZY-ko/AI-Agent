@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from llm_client import create_llm
+from mes_adapter import MESAdapter
 from react_agent import ReActAgent
 from tool_executor import build_executor
 from tools import ToolRegistry
@@ -23,8 +24,8 @@ CONFIG = json.loads((ROOT / "agent" / "config.json").read_text(encoding="utf-8")
 
 
 class MaintenanceAgent:
-    def __init__(self, prefer_live_llm: bool = True) -> None:
-        self.registry = ToolRegistry(ROOT)
+    def __init__(self, prefer_live_llm: bool = True, adapter: MESAdapter | None = None) -> None:
+        self.registry = ToolRegistry(ROOT, adapter=adapter)
         self.config = CONFIG
         self.executor = build_executor(self.registry, CONFIG)
         self.llm, self.llm_mode = create_llm(CONFIG, prefer_live=prefer_live_llm)
@@ -86,6 +87,7 @@ class MaintenanceAgent:
                 "answer": answer, "draft": None, "approval": None,
                 "tool_order": self.registry.tool_call_order(), "parsed": parsed,
                 "trajectory": result["trajectory"], "llm_mode": result["llm_mode"],
+                "data_source": self.registry.data_source,
             }
 
         # 故障码缺失（手册未命中也会由工具执行器清空 fault_code）
@@ -101,6 +103,7 @@ class MaintenanceAgent:
                 "answer": answer, "draft": None, "approval": None,
                 "tool_order": self.registry.tool_call_order(), "parsed": parsed,
                 "trajectory": result["trajectory"], "llm_mode": result["llm_mode"],
+                "data_source": self.registry.data_source,
             }
 
         answer = self._render_answer(state)
@@ -124,6 +127,7 @@ class MaintenanceAgent:
             "trajectory": result["trajectory"],
             "llm_mode": result["llm_mode"],
             "reasoning_steps": result["steps"],
+            "data_source": self.registry.data_source,
         }
 
     # ---------------------------------------------------------- 回答渲染

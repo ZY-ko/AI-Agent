@@ -7,6 +7,8 @@
 >
 > **ReAct 架构重构**（依据 Datawhale《Hello-Agents》第 4 章）：编排层已从写死的 if-else 改为 Thought→Action→Observation 的 ReAct 循环，支持配置真实 LLM 自主决策。详见 [ReAct重构说明.md](ReAct重构说明.md)。
 >
+> **7 个工具接入真实 MES**：工具层数据访问已解耦为适配层，支持 `local`（CSV）/`http`（真实 REST MES）双后端，切换只改配置。接入步骤、接口契约与字段映射见 [7个工具接入真实MES指南.md](deploy/mes/README.md)。
+>
 > 上云到 WorkBuddy 企业智能体（工具走 MCP、对外走 API 集成）见 [WorkBuddy企业智能体上云手册.md](deploy/WorkBuddy企业智能体上云手册.md)。
 
 ## 演示请求
