@@ -8,3 +8,7 @@ __pycache__/
 
 # 教程参考代码（在线获取，非交付物）
 _ref_helloagents/
+
+# MES 运行时工单数据（验收/演示产生，非源码）
+outputs/mes_orders.json
+outputs/mes_gateway_audit.json

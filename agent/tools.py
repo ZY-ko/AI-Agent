@@ -323,11 +323,23 @@ class ToolRegistry:
                 "status": "rejected", "retrieval_level": "人工审批",
                 "error": "审批人与工单编号必须同时提供", "escalate": True,
             }
+        # 写入 MES 的工单内容快照：带上 draft 的完整维修信息，
+        # 使 MES 侧能直接派工与执行，而不仅是一条审计记录。
         entry = {
             "work_order_id": work_order_id,
             "draft_id": draft.get("draft_id"),
             "equipment_id": draft.get("equipment_id"),
+            "equipment_name": draft.get("equipment_name"),
+            "model": draft.get("model"),
+            "workshop": draft.get("workshop"),
+            "station": draft.get("station"),
             "fault_code": draft.get("fault_code"),
+            "root_cause": draft.get("root_cause"),
+            "check_items": draft.get("check_items", []),
+            "repair_actions": draft.get("repair_actions"),
+            "safety_notice": draft.get("safety_notice"),
+            "spare_parts": draft.get("spare_parts", []),
+            "source_refs": draft.get("source_refs", []),
             "approver": approver,
             "written_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "backend": self.adapter.backend,
