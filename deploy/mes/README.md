@@ -122,20 +122,21 @@ MES_ENDPOINTS={"equipment_master":"/api/v1/equipment","maintenance_manual":"/api
 
 本目录的 `mes_server.py` 是一个仿真 MES，提供上述全部 REST 接口，用来验证"7 个工具真的走网络"。
 
-**第 1 步**：启动仿真 MES（终端 1）
+**直接跑验收即可**（脚本会自动拉起临时 MES 服务、跑完自动关闭，无需手动开服务）：
+
+```bash
+python tests/test_mes_adapter.py   # 适配层验收，当前 10/10 通过
+python tests/test_mes_console.py   # MES 界面验收，当前 19/19 通过
+```
+
+> 原理：`tests/mes_fixture.py` 会先探测 `127.0.0.1:8790`，若已有仿真 MES 则复用（且不关闭）；否则启动一个临时 `mes_server.py` 子进程，等 `/health` 就绪后开始测试，结束时自动终止。因此**不会再出现 `WinError 10061 连接被拒绝`**。若你确实想自己开服务长期看界面，也可手动启动：
 
 ```bash
 python deploy/mes/mes_server.py
 # 默认 127.0.0.1:8790；如需鉴权： set MES_API_KEY=test123 && python deploy/mes/mes_server.py
 ```
 
-**第 2 步**：跑适配层验收（终端 2）
-
-```bash
-python tests/test_mes_adapter.py
-```
-
-当前结果：**10/10 通过**——覆盖 local 默认、http 读到 9 台设备、字段一致、端到端识别设备、数据源标注、7 工具走通、POST 写入拿到远端回执。
+适配层验收覆盖 local 默认、http 读到 9 台设备、字段一致、端到端识别设备、数据源标注、7 工具走通、POST 写入拿到远端回执。
 
 **第 3 步**：跑完整 ReAct 演示（HTTP 模式）
 
