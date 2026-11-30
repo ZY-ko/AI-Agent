@@ -22,10 +22,12 @@
 ## 一、前置条件（缺一不可）
 
 1. **企业坐席账号**：WorkBuddy 里登录被分配了企业坐席的个人账号，右上角能看到「企业智能体」入口。
-2. **一个公网可下载的 zip 地址**：把 `deploy/scenario1_maintenance_agent.zip` 放到对象存储或 Git 仓库，拿到 `downloadUrl`。
-   - 这是唯一必须由你提供的外部资源，我无法替你生成公网地址。
-   - zip 内已包含 16 个文件：agent/、data/、platform/、tests/、generate_data.py、README.md，即全部运行时所需。
-3. 确认 zip 是最新的：改过代码后先执行 `python deploy/make_package.py` 重新打包。
+2. **公网 zip 地址**：已就绪，地址为
+   `https://github.com/ZY-ko/AI-Agent/archive/refs/heads/main.zip`
+   - 仓库 `ZY-ko/AI-Agent` 为 Public，可直接下载，无需 token。
+   - 已验证 HTTP 200、Content-Type 为 application/zip。
+   - 解压后顶层目录是 `AI-Agent-main`（GitHub 自动命名），**不是** `scenario1`，所以下面所有路径都用动态定位，不写死目录名。
+3. 仓库已包含运行时所需的 `generate_data.py`、`agent/`、`data/`、`platform/`、`tests/`。改过代码后需重新推送到 GitHub，zip 地址才会更新。
 
 ---
 
@@ -54,12 +56,14 @@ WorkBuddy 右上角 → **企业智能体** → 进入**企业后台 - 企业智
   "name": "scenario1-maintenance-tools",
   "type": "stdio",
   "command": "python",
-  "args": ["/workspace/scenario1/platform/mcp_server.py"]
+  "args": ["/workspace/AI-Agent-main/platform/mcp_server.py"]
 }
 ```
 
 - 关键点：
-  - `/workspace/scenario1/` 是 `workspaces[].name` 映射出来的路径，不要写成你本机的 `D:/MyVision/...`。
+  - GitHub zip 解压后顶层是 `AI-Agent-main`，所以 MCP 路径通常是 `/workspace/AI-Agent-main/platform/mcp_server.py`。如果平台按 `workspaces[].name` 解压，则可能是 `/workspace/scenario1/AI-Agent-main/platform/mcp_server.py`——以 Test Run 的报错提示为准。
+  - 更稳妥的做法：若后台允许任意启动命令，可用 `sh -c "python $(find /workspace -name mcp_server.py | head -1)"` 动态定位，避免目录名写错。
+  - 无论如何都**不要**写成你本机的 `D:/MyVision/...`。
   - 后台填写的配置会**自动同步到 Manifest**，不需要手改 JSON 的 mcp 字段。
   - 如果后台 MCP 配置页的字段结构与上面不同，以页面提示为准——官方文档只说明有 `mcp: MCPConfig[]`，未公开每个子字段的完整定义。
 
@@ -71,17 +75,17 @@ WorkBuddy 右上角 → **企业智能体** → 进入**企业后台 - 企业智
 
 **方式 B**：用 Git 仓库替代 zip——把 `workspaces[].downloadUrl` 换成 `repository`，并填 `ref` 指定分支或提交。
 
-Manifest 里已写好的关键项：
+Manifest 里已写好的关键项（地址已填真实值）：
 
 ```json
 "workspaces": [{
   "name": "scenario1",
-  "downloadUrl": "你的公网zip地址",
-  "initShellCommand": "cd /workspace/scenario1 && python generate_data.py"
+  "downloadUrl": "https://github.com/ZY-ko/AI-Agent/archive/refs/heads/main.zip",
+  "initShellCommand": "cd $(dirname $(find /workspace -name generate_data.py | head -1)) && python generate_data.py"
 }]
 ```
 
-`initShellCommand` 的作用是沙箱启动后生成 5 张 CSV。用 `cd` 前缀是为了避免工作目录不确定导致找不到脚本。
+`initShellCommand` 的作用是沙箱启动后生成 5 张 CSV。这里用 `find` 动态定位 `generate_data.py` 所在目录，是为了兼容 GitHub zip 解压出的 `AI-Agent-main` 目录名——不写死路径就不会因为目录名不同而启动失败。
 
 ### 步骤 5：审批门禁怎么保证
 
@@ -129,7 +133,7 @@ Agent 发布后：
 | 检查项 | 预期 |
 | --- | --- |
 | 沙箱启动 | Runtime 状态为"运行中"，不是"失败" |
-| 数据初始化 | 沙箱 `/workspace/scenario1/data/` 下有 5 张 CSV |
+| 数据初始化 | 沙箱解压目录下的 `data/` 有 5 张 CSV（用 find 定位 `equipment_master.csv` 确认） |
 | MCP 工具发现 | Agent 能看到 7 个工具（`tools/list` 返回 7 项） |
 | 设备识别 | 演示请求识别出 `EQ-C4-003` / `C4-03` / `HDF` |
 | 备件门禁 | 回答里出现 SP-012 库存不足并给出 SP-013 |
@@ -145,8 +149,8 @@ Agent 发布后：
 | 卡点 | 处理 |
 | --- | --- |
 | 沙箱"失败" | 到 Runtime 页面查看沙箱模板与错误原因；多半是 downloadUrl 不可达或 initShellCommand 路径不对 |
-| 工具没出现 | 检查 MCP 配置是否同步到 Manifest；确认 `mcp_server.py` 路径是 `/workspace/scenario1/platform/...` |
-| 说"找不到数据文件" | `initShellCommand` 没跑成功；确认 zip 里有 `generate_data.py` 且命令带 `cd` |
+| 工具没出现 | 检查 MCP 配置是否同步到 Manifest；确认 `mcp_server.py` 路径与实际解压目录一致（通常是 `/workspace/AI-Agent-main/platform/...`） |
+| 说"找不到数据文件" | `initShellCommand` 没跑成功；确认 zip 里有 `generate_data.py`（推送补齐后才有）且命令用了动态定位 |
 | 会话没有历史 | 云端会话由平台的 Session 管理，不读本地 `outputs/conversations.json`，这是正常的 |
 | MES 审计为空 | 未审批时不写入是设计如此；审批后写入沙箱内的 `outputs/mes_write_audit.json`，不在你本机 |
 | 10 分钟没访问 | Session 自动休眠，再访问会自动唤醒 |

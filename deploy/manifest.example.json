@@ -6,8 +6,8 @@
   "workspaces": [
     {
       "name": "scenario1",
-      "downloadUrl": "https://your-domain.example.com/scenario1_maintenance_agent.zip",
-      "initShellCommand": "cd /workspace/scenario1 && python generate_data.py"
+      "downloadUrl": "https://github.com/ZY-ko/AI-Agent/archive/refs/heads/main.zip",
+      "initShellCommand": "cd $(dirname $(find /workspace -name generate_data.py | head -1)) && python generate_data.py"
     }
   ]
 }
