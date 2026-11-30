@@ -5,6 +5,8 @@
 >
 > 工作台的具体操作（启动、九个模块、审批与实操门禁、排错）见 [工作台使用说明.md](工作台使用说明.md)。
 >
+> **ReAct 架构重构**（依据 Datawhale《Hello-Agents》第 4 章）：编排层已从写死的 if-else 改为 Thought→Action→Observation 的 ReAct 循环，支持配置真实 LLM 自主决策。详见 [ReAct重构说明.md](ReAct重构说明.md)。
+>
 > 上云到 WorkBuddy 企业智能体（工具走 MCP、对外走 API 集成）见 [WorkBuddy企业智能体上云手册.md](deploy/WorkBuddy企业智能体上云手册.md)。
 
 ## 演示请求

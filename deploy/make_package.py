@@ -10,8 +10,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deploy" / "scenario1_maintenance_agent.zip"
 
 INCLUDE_DIRS = ["agent", "data", "platform", "tests"]
-INCLUDE_FILES = ["generate_data.py", "README.md"]
+INCLUDE_FILES = ["generate_data.py", "README.md", "ReAct重构说明.md", ".env.example"]
+# 排除密钥文件：绝不把真实 .env 打进云端部署包
 EXCLUDE_PARTS = {"__pycache__", ".git", ".pyc"}
+EXCLUDE_NAMES = {".env"}
 
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as zf:
     for d in INCLUDE_DIRS:
@@ -20,7 +22,7 @@ with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as zf:
                 continue
             if any(part in EXCLUDE_PARTS for part in path.parts):
                 continue
-            if path.suffix == ".pyc":
+            if path.suffix == ".pyc" or path.name in EXCLUDE_NAMES:
                 continue
             zf.write(path, path.relative_to(ROOT).as_posix())
     for name in INCLUDE_FILES:

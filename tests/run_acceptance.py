@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -40,6 +41,39 @@ if demo["draft"]:
     (OUT / "work_order_draft.json").write_text(
         json.dumps(demo["draft"], ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+# ------------------------------------------------ ReAct 范式（Hello-Agents 第4章）
+trajectory = demo.get("trajectory", [])
+check(
+    "ReAct 推理轨迹已生成",
+    len(trajectory) >= 5,
+    f"轨迹步数 {len(trajectory)}",
+)
+check(
+    "每步含 Thought/Action/Observation",
+    all(t.get("thought") and t.get("action") and t.get("observation")
+        for t in trajectory if not t.get("error")),
+    "逐步核验思考-行动-观察三要素",
+)
+check(
+    "按工具名[参数] 格式调用（ReAct Action 协议）",
+    all(re.match(r"\w+\[.*\]", t["action"]) for t in trajectory if t.get("tool")),
+    f"Actions: {[t.get('action') for t in trajectory if t.get('tool')]}",
+)
+check(
+    "以 Finish 结束循环",
+    bool(trajectory) and trajectory[-1]["action"].startswith("Finish"),
+    f"末步 Action: {trajectory[-1]['action'] if trajectory else 'N/A'}",
+)
+check(
+    "LLM 模式标识可读",
+    demo.get("llm_mode") in ("live", "rule"),
+    f"当前模式 {demo.get('llm_mode')}（live=真实LLM，rule=规则大脑降级）",
+)
+# 保存轨迹供查看
+(OUT / "react_trajectory.json").write_text(
+    json.dumps(trajectory, ensure_ascii=False, indent=2), encoding="utf-8"
+)
 
 identified = demo["identified"]
 check(

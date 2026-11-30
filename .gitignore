@@ -1,0 +1,10 @@
+# 密钥与本地配置（绝不入库）
+.env
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 教程参考代码（在线获取，非交付物）
+_ref_helloagents/
