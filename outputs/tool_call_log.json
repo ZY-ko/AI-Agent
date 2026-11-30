@@ -1,0 +1,149 @@
+[
+  {
+    "seq": 1,
+    "category": "tool",
+    "tool": "get_equipment_master",
+    "args": {
+      "equipment_id": null,
+      "workshop": "C4车间",
+      "equipment_type": "注塑机"
+    },
+    "retrieval_level": "前缀匹配",
+    "summary": "命中 9 台候选设备，需结合报警进一步定位或转人工",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 2,
+    "category": "internal",
+    "tool": "intent_resolution",
+    "args": {
+      "equipment_ids": [
+        "EQ-C4-001",
+        "EQ-C4-002",
+        "EQ-C4-003",
+        "EQ-C4-004",
+        "EQ-C4-005",
+        "EQ-C4-006",
+        "EQ-C4-007",
+        "EQ-C4-008",
+        "EQ-C4-009"
+      ]
+    },
+    "retrieval_level": "前缀匹配",
+    "summary": "当前报警锁定 UDI=10000 / EQ-C4-003",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 3,
+    "category": "tool",
+    "tool": "get_equipment_master",
+    "args": {
+      "equipment_id": "EQ-C4-003",
+      "workshop": null,
+      "equipment_type": null
+    },
+    "retrieval_level": "严格匹配",
+    "summary": "命中设备 EQ-C4-003 (IM-200T)",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 4,
+    "category": "internal",
+    "tool": "intent_resolution",
+    "args": {
+      "equipment_ids": [
+        "EQ-C4-003"
+      ]
+    },
+    "retrieval_level": "前缀匹配",
+    "summary": "当前报警锁定 UDI=10000 / EQ-C4-003",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 5,
+    "category": "tool",
+    "tool": "query_maintenance_manual",
+    "args": {
+      "model": "IM-200T",
+      "fault_code": "HDF",
+      "symptom": null
+    },
+    "retrieval_level": "严格匹配",
+    "summary": "返回 3 条手册章节（严格匹配）",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 6,
+    "category": "tool",
+    "tool": "query_past_work_orders",
+    "args": {
+      "equipment_id": "EQ-C4-003",
+      "fault_code": "HDF",
+      "model": "IM-200T"
+    },
+    "retrieval_level": "严格匹配",
+    "summary": "返回 3 条工单，最高相似度 0.996",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 7,
+    "category": "tool",
+    "tool": "check_spare_parts",
+    "args": {
+      "part_ids": [
+        "SP-012"
+      ]
+    },
+    "retrieval_level": "严格匹配",
+    "summary": "库存检查：SP-012=insufficient",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 8,
+    "category": "tool",
+    "tool": "tools_asset_summary",
+    "args": {
+      "equipment_id": "EQ-C4-003",
+      "model": "IM-200T"
+    },
+    "retrieval_level": "严格匹配",
+    "summary": "汇总 1112 条记录；当前故障码 HDF",
+    "ts": "2026-11-30 14:39:27"
+  },
+  {
+    "seq": 9,
+    "category": "tool",
+    "tool": "create_work_order_draft",
+    "args": {
+      "fields": [
+        "check_items",
+        "data_disclaimer",
+        "equipment_id",
+        "equipment_name",
+        "fault_code",
+        "model",
+        "repair_actions",
+        "root_cause",
+        "safety_notice",
+        "similarity_ranking",
+        "source_refs",
+        "spare_parts",
+        "station",
+        "workshop"
+      ],
+      "critical_fields": [
+        "equipment_id",
+        "station",
+        "fault_code",
+        "root_cause",
+        "check_items",
+        "repair_actions",
+        "spare_parts",
+        "source_refs"
+      ]
+    },
+    "retrieval_level": "人工审批",
+    "summary": "生成草稿 DRAFT-20261130143927，状态 DRAFT，未写入 MES",
+    "ts": "2026-11-30 14:39:27"
+  }
+]

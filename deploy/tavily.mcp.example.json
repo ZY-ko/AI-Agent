@@ -1,0 +1,13 @@
+{
+  "_说明": "复制到 ~/.workbuddy/mcp.json 的 mcpServers 中；密钥通过环境变量注入，禁止把 tvly- 开头的明文写进本文件。",
+  "mcpServers": {
+    "tavily": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "tavily-mcp@latest"],
+      "env": {
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+      }
+    }
+  }
+}

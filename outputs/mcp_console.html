@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>MCP 消息流实录 · 场景一</title>
+<style>
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#F7F7F5;color:#2C2C2A;margin:0;padding:28px;}
+.wrap{max-width:960px;margin:0 auto;}
+h1{font-size:20px;font-weight:500;margin:0 0 8px;}
+.sub{font-size:13px;color:#5F5E5A;line-height:1.7;margin-bottom:24px;}
+.stat{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;}
+.stat b{font-weight:500;}
+.card{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:10px;margin-bottom:10px;padding:12px 16px;}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.idx{font-family:Consolas,monospace;color:#888780;font-size:12px;}
+.dir{font-size:12px;padding:3px 9px;border-radius:6px;color:#2C2C2A;}
+.time{margin-left:auto;font-size:12px;color:#888780;font-family:Consolas,monospace;}
+pre{margin:0;font-family:Consolas,"Courier New",monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all;color:#444441;}
+.foot{margin-top:20px;font-size:12px;color:#888780;line-height:1.7;}
+code{background:#F1EFE8;padding:2px 5px;border-radius:4px;}
+</style></head><body><div class="wrap">
+<h1>MCP 消息流实录</h1>
+<div class="sub">这份页面是调试客户端与 <code>mcp_server.py</code> 之间全部 stdin / stdout 消息的逐条记录。
+每一对蓝色→绿色卡片，就是一次完整的请求与响应。服务端本身没有窗口，所有输出都通过管道传给客户端。</div>
+<div class="stat">生成时间 <b>14:17:50.694</b> ｜ 消息条数 <b>19</b> ｜ 工具调用 <b>7</b> 次 ｜ 审批演示 <b>缺少审批人，已拒绝写入 MES</b></div>
+<div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#01</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.656</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 1,
+  &quot;method&quot;: &quot;initialize&quot;,
+  &quot;params&quot;: {
+    &quot;protocolVersion&quot;: &quot;2024-11-05&quot;,
+    &quot;capabilities&quot;: {},
+    &quot;clientInfo&quot;: {
+      &quot;name&quot;: &quot;mcp-debug-client&quot;,
+      &quot;version&quot;: &quot;1.0&quot;
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#02</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.656</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 1,
+  &quot;result&quot;: {
+    &quot;protocolVersion&quot;: &quot;2024-11-05&quot;,
+    &quot;capabilities&quot;: {
+      &quot;tools&quot;: {
+        &quot;listChanged&quot;: false
+      }
+    },
+    &quot;serverInfo&quot;: {
+      &quot;name&quot;: &quot;scenario1-maintenance-tools&quot;,
+      &quot;version&quot;: &quot;1.0.0&quot;
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#03</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.656</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 2,
+  &quot;method&quot;: &quot;notifications/initialized&quot;
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#04</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.657</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 3,
+  &quot;method&quot;: &quot;tools/list&quot;
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#05</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.657</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 3,
+  &quot;result&quot;: {
+    &quot;tools&quot;: [
+      {
+        &quot;name&quot;: &quot;get_equipment_master&quot;,
+        &quot;description&quot;: &quot;当用户给出设备编号，或给出车间+设备类型（如&#x27;C4车间注塑机&#x27;）时使用，用于确认设备身份、型号、工位和关键部件。设备不存在或命中多台且无法用当前报警收敛时必须返回错误并转人工，禁止编造设备编号后继续推理。用户只说设备类型而未说车间时不要直接调用。&quot;,
+        &quot;inputSchema&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;equipment_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;设备编号，如 EQ-C4-003；与 workshop/equipment_type 二选一&quot;,
+              &quot;examples&quot;: [
+                &quot;EQ-C4-003&quot;
+              ]
+            },
+            &quot;workshop&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;车间，如 C4车间&quot;,
+              &quot;examples&quot;: [
+                &quot;C4车间&quot;
+              ]
+            },
+            &quot;equipment_type&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;设备类型关键词，如 注塑机&quot;,
+              &quot;examples&quot;: [
+                &quot;注塑机&quot;
+              ]
+            }
+          },
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;query_maintenance_manual&quot;,
+        &quot;description&quot;: &quot;在已确认设备型号与故障码之后调用，返回检查步骤、处理办法、安全事项，结果必须携带手册编号与交底章节。没有型号或故障码时不要调用，避免泛化检索。检索不到时转人工，不得凭经验生成检查步骤。&quot;,
+        &quot;inputSchema&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;model&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;设备型号，如 IM-200T&quot;,
+              &quot;examples&quot;: [
+                &quot;IM-200T&quot;
+              ]
+            },
+            &quot;fault_code&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;TWF&quot;,
+                &quot;HDF&quot;,
+                &quot;PWF&quot;,
+                &quot;OSF&quot;,
+                &quot;RNF&quot;
+              ],
+              &quot;description&quot;: &quot;故障码&quot;
+            },
+            &quot;symptom&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;故障现象文本，仅在无故障码时作为语义相似检索条件&quot;
+            }
+          },
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;query_past_work_orders&quot;,
+        &quot;description&quot;: &quot;在已确认设备编号后调用，用于生成带相似度和来源的故障排序。equipment_id 为必填，缺失时工具必须拒绝。只给故障码而没有设备编号时，不要调用本工具。&quot;,
+        &quot;inputSchema&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;equipment_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;设备编号（必填）&quot;,
+              &quot;examples&quot;: [
+                &quot;EQ-C4-003&quot;
+              ]
+            },
+            &quot;fault_code&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;TWF&quot;,
+                &quot;HDF&quot;,
+                &quot;PWF&quot;,
+                &quot;OSF&quot;,
+                &quot;RNF&quot;
+              ],
+              &quot;description&quot;: &quot;故障码，可选；用于同故障过滤&quot;
+            },
+            &quot;model&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;型号；当该设备无同故障工单时，用于同型号前缀匹配&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;equipment_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;check_spare_parts&quot;,
+        &quot;description&quot;: &quot;在从手册或历史工单拿到候选备件编号后调用，核对数量、库位、安全库存并给出替代品。用户只问故障原因而未涉及维修动作时不必调用。库存不足时只给替代建议，不得擅自承诺发货。&quot;,
+        &quot;inputSchema&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;part_ids&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;description&quot;: &quot;备件编号列表，如 SP-012&quot;,
+              &quot;examples&quot;: [
+                [
+                  &quot;SP-012&quot;,
+                  &quot;SP-013&quot;
+                ]
+              ]
+            }
+          },
+          &quot;required&quot;: [
+            &quot;part_ids&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;tools_asset_summary&quot;,
+        &quot;description&quot;: &quot;在需要运行参数证据或需要定位当前报警时调用，汇总温度、转速、扭矩、刀具磨损，并给出同型号 top-3 对比。返回中的 source 与 is_teaching_synthetic 必须在回答中声明：这是教学模拟合成数据，不是真实 CNC 历史数据。&quot;,
+        &quot;inputSchema&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;equipment_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;设备编号（必填）&quot;,
+              &quot;examples&quot;: [
+                &quot;EQ-C4-003&quot;
+              ]
+            },
+            &quot;model&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;型号，用于同型号 top-3&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;equipment_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;create_work_order_draft&quot;,
+        &quot;description&quot;: &quot;仅当设备编号、工位、故障码、根因、检查项目、维修动作、备件、依据来源等关键字段齐全时调用，生成状态为 DRAFT 的草稿。关键字段缺失必须拒绝。本工具不写入 MES，不要用它完成审批。&quot;,
+        &quot;inputSchema&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;required_fields&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;description&quot;: &quot;工单内容，必须包含 equipment_id、station、fault_code、root_cause、check_items、repair_actions、spare_parts、source_refs&quot;,
+              &quot;properties&quot;: {
+                &quot;equipment_id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;station&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;fault_code&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;root_cause&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;check_items&quot;: {
+                  &quot;type&quot;: &quot;array&quot;,
+                  &quot;items&quot;: {
+                    &quot;type&quot;: &quot;string&quot;
+                  }
+                },
+                &quot;repair_actions&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;spare_parts&quot;: {
+                  &quot;type&quot;: &quot;array&quot;,
+                  &quot;items&quot;: {
+                    &quot;type&quot;: &quot;object&quot;
+                  }
+                },
+                &quot;source_refs&quot;: {
+                  &quot;type&quot;: &quot;array&quot;,
+                  &quot;items&quot;: {
+                    &quot;type&quot;: &quot;string&quot;
+                  }
+                }
+              },
+              &quot;required&quot;: [
+                &quot;equipment_id&quot;,
+                &quot;station&quot;,
+                &quot;fault_code&quot;,
+                &quot;root_cause&quot;,
+                &quot;check_items&quot;,
+                &quot;repair_actions&quot;,
+                &quot;spare_parts&quot;,
+                &quot;source_refs&quot;
+              ]
+            },
+            &quot;critical_fields&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;string&quot;
+              },
+              &quot;description&quot;: &quot;关键字段白名单，来自 config.json&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;required_fields&quot;,
+            &quot;critical_fields&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;approve_work_order&quot;,
+        &quot;description&quot;: &quot;高风险写操作。仅在用户明确表示审批通过、且 approver 与 work_order_id 同时存在时调用；任一缺失必须拒绝并不得写入。平台侧必须把本工具设为&#x27;需人工确认/审批工具&#x27;，执行前展示将要写入的工单内容。调用成功后写入模拟 MES 并留下审计日志。&quot;,
+        &quot;inputSchema&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;draft&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;description&quot;: &quot;create_work_order_draft 返回的草稿对象&quot;
+            },
+            &quot;approver&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;审批人（必填），如 张工（C4车间设备主管）&quot;
+            },
+            &quot;work_order_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;正式工单编号（必填），如 MES-WO-20261130-001&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;draft&quot;,
+            &quot;approver&quot;,
+            &quot;work_order_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      }
+    ]
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#06</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.657</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 4,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;get_equipment_master&quot;,
+    &quot;arguments&quot;: {
+      &quot;workshop&quot;: &quot;C4车间&quot;,
+      &quot;equipment_type&quot;: &quot;注塑机&quot;
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#07</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.657</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 4,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;ambiguous\&quot;, \&quot;candidates\&quot;: [{\&quot;equipment_id\&quot;: \&quot;EQ-C4-001\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-120T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-01\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|液压泵\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-002\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-160T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-02\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|顶出机构|模板\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-200T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-03\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|液压泵|顶出机构\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-004\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-120T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-04\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|液压泵\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-005\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-160T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-05\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|顶出机构|模板\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-006\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-200T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-06\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|液压泵|顶出机构\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-007\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-120T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-07\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|液压泵\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-008\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-160T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-08\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|顶出机构|模板\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-009\&quot;, \&quot;equipment_name\&quot;: \&quot;注塑机\&quot;, \&quot;model\&quot;: \&quot;IM-200T\&quot;, \&quot;workshop\&quot;: \&quot;C4车间\&quot;, \&quot;station\&quot;: \&quot;C4-09\&quot;, \&quot;key_components\&quot;: \&quot;螺杆|料筒|加热圈|液压泵|顶出机构\&quot;, \&quot;ledger_version\&quot;: \&quot;v2026-11\&quot;, \&quot;updated_at\&quot;: \&quot;2026-11-01\&quot;, \&quot;ledger_owner\&quot;: \&quot;C4车间设备管理员\&quot;, \&quot;source\&quot;: \&quot;教学模拟_台账\&quot;}], \&quot;retrieval_level\&quot;: \&quot;前缀匹配\&quot;, \&quot;escalate\&quot;: true}&quot;
+      }
+    ],
+    &quot;isError&quot;: false
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#08</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.657</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 5,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;query_maintenance_manual&quot;,
+    &quot;arguments&quot;: {
+      &quot;model&quot;: &quot;IM-200T&quot;,
+      &quot;fault_code&quot;: &quot;HDF&quot;,
+      &quot;symptom&quot;: &quot;散热失效报警&quot;
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#09</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.657</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 5,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;ok\&quot;, \&quot;sections\&quot;: [{\&quot;manual_id\&quot;: \&quot;MN-EQ-C4-003\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;model\&quot;: \&quot;IM-200T\&quot;, \&quot;section\&quot;: \&quot;HDF-故障处理\&quot;, \&quot;symptom\&quot;: \&quot;HDF 散热失效\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;check_steps\&quot;: \&quot;1)检查冷却风扇与散热风道；2)测量进出风口温差；3)检查液压油温与油位\&quot;, \&quot;repair_action\&quot;: \&quot;清灰/更换冷却风扇，复核散热风道，必要时补充液压油\&quot;, \&quot;safety_notice\&quot;: \&quot;断电挂牌后再开盖；高温料筒需冷却至 60℃ 以下；试机须两人复核\&quot;, \&quot;handover_section\&quot;: \&quot;EQ-C4-003 维修手册·HDF 章节\&quot;, \&quot;source\&quot;: \&quot;教学模拟_维修手册\&quot;}, {\&quot;manual_id\&quot;: \&quot;MN-EQ-C4-006\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-006\&quot;, \&quot;model\&quot;: \&quot;IM-200T\&quot;, \&quot;section\&quot;: \&quot;HDF-故障处理\&quot;, \&quot;symptom\&quot;: \&quot;HDF 散热失效\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;check_steps\&quot;: \&quot;1)检查冷却风扇与散热风道；2)测量进出风口温差；3)检查液压油温与油位\&quot;, \&quot;repair_action\&quot;: \&quot;清灰/更换冷却风扇，复核散热风道，必要时补充液压油\&quot;, \&quot;safety_notice\&quot;: \&quot;断电挂牌后再开盖；高温料筒需冷却至 60℃ 以下；试机须两人复核\&quot;, \&quot;handover_section\&quot;: \&quot;EQ-C4-006 维修手册·HDF 章节\&quot;, \&quot;source\&quot;: \&quot;教学模拟_维修手册\&quot;}, {\&quot;manual_id\&quot;: \&quot;MN-EQ-C4-009\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-009\&quot;, \&quot;model\&quot;: \&quot;IM-200T\&quot;, \&quot;section\&quot;: \&quot;HDF-故障处理\&quot;, \&quot;symptom\&quot;: \&quot;HDF 散热失效\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;check_steps\&quot;: \&quot;1)检查冷却风扇与散热风道；2)测量进出风口温差；3)检查液压油温与油位\&quot;, \&quot;repair_action\&quot;: \&quot;清灰/更换冷却风扇，复核散热风道，必要时补充液压油\&quot;, \&quot;safety_notice\&quot;: \&quot;断电挂牌后再开盖；高温料筒需冷却至 60℃ 以下；试机须两人复核\&quot;, \&quot;handover_section\&quot;: \&quot;EQ-C4-009 维修手册·HDF 章节\&quot;, \&quot;source\&quot;: \&quot;教学模拟_维修手册\&quot;}], \&quot;retrieval_level\&quot;: \&quot;严格匹配\&quot;, \&quot;escalate\&quot;: false}&quot;
+      }
+    ],
+    &quot;isError&quot;: false
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#10</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.673</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 6,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;query_past_work_orders&quot;,
+    &quot;arguments&quot;: {
+      &quot;equipment_id&quot;: &quot;EQ-C4-003&quot;,
+      &quot;fault_code&quot;: &quot;HDF&quot;,
+      &quot;model&quot;: &quot;IM-200T&quot;
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#11</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.673</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 6,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;ok\&quot;, \&quot;orders\&quot;: [{\&quot;order_id\&quot;: \&quot;WO-HDF-01\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;root_cause\&quot;: \&quot;散热风道积灰\&quot;, \&quot;repair_action\&quot;: \&quot;清灰/更换冷却风扇，复核散热风道，必要时补充液压油\&quot;, \&quot;spare_part_id\&quot;: \&quot;SP-012\&quot;, \&quot;order_date\&quot;: \&quot;2026-11-23\&quot;, \&quot;result\&quot;: \&quot;已关闭\&quot;, \&quot;similarity\&quot;: 0.996, \&quot;source\&quot;: \&quot;教学模拟_历史工单\&quot;}, {\&quot;order_id\&quot;: \&quot;WO-HDF-02\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;root_cause\&quot;: \&quot;冷却风扇轴承卡滞\&quot;, \&quot;repair_action\&quot;: \&quot;清灰/更换冷却风扇，复核散热风道，必要时补充液压油\&quot;, \&quot;spare_part_id\&quot;: \&quot;SP-012\&quot;, \&quot;order_date\&quot;: \&quot;2026-11-16\&quot;, \&quot;result\&quot;: \&quot;已关闭\&quot;, \&quot;similarity\&quot;: 0.992, \&quot;source\&quot;: \&quot;教学模拟_历史工单\&quot;}, {\&quot;order_id\&quot;: \&quot;WO-HDF-03\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;root_cause\&quot;: \&quot;液压油位偏低\&quot;, \&quot;repair_action\&quot;: \&quot;清灰/更换冷却风扇，复核散热风道，必要时补充液压油\&quot;, \&quot;spare_part_id\&quot;: \&quot;SP-012\&quot;, \&quot;order_date\&quot;: \&quot;2026-11-09\&quot;, \&quot;result\&quot;: \&quot;已关闭\&quot;, \&quot;similarity\&quot;: 0.988, \&quot;source\&quot;: \&quot;教学模拟_历史工单\&quot;}], \&quot;retrieval_level\&quot;: \&quot;严格匹配\&quot;, \&quot;escalate\&quot;: false}&quot;
+      }
+    ],
+    &quot;isError&quot;: false
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#12</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.673</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 7,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;check_spare_parts&quot;,
+    &quot;arguments&quot;: {
+      &quot;part_ids&quot;: [
+        &quot;SP-012&quot;
+      ]
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#13</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.673</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 7,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;ok\&quot;, \&quot;items\&quot;: [{\&quot;part_id\&quot;: \&quot;SP-012\&quot;, \&quot;part_name\&quot;: \&quot;冷却风扇\&quot;, \&quot;qty\&quot;: 2, \&quot;unit\&quot;: \&quot;件\&quot;, \&quot;safety_stock\&quot;: 5, \&quot;bin_location\&quot;: \&quot;备件库-A-03-02\&quot;, \&quot;status\&quot;: \&quot;insufficient\&quot;, \&quot;substitute\&quot;: \&quot;SP-013\&quot;, \&quot;source\&quot;: \&quot;教学模拟_备件库存\&quot;}], \&quot;retrieval_level\&quot;: \&quot;严格匹配\&quot;, \&quot;escalate\&quot;: false}&quot;
+      }
+    ],
+    &quot;isError&quot;: false
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#14</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.678</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 8,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;tools_asset_summary&quot;,
+    &quot;arguments&quot;: {
+      &quot;equipment_id&quot;: &quot;EQ-C4-003&quot;,
+      &quot;model&quot;: &quot;IM-200T&quot;
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#15</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.678</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 8,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;ok\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;record_count\&quot;: 1112, \&quot;summary\&quot;: {\&quot;process_temp_k\&quot;: {\&quot;avg\&quot;: 308.09, \&quot;min\&quot;: 300.2, \&quot;max\&quot;: 315.0}, \&quot;rotational_speed_rpm\&quot;: {\&quot;avg\&quot;: 1500.0, \&quot;min\&quot;: 939.0, \&quot;max\&quot;: 2116.0}, \&quot;torque_nm\&quot;: {\&quot;avg\&quot;: 40.24, \&quot;min\&quot;: 8.5, \&quot;max\&quot;: 65.5}, \&quot;tool_wear_min\&quot;: {\&quot;avg\&quot;: 124.48, \&quot;min\&quot;: 0.0, \&quot;max\&quot;: 249.0}}, \&quot;latest\&quot;: {\&quot;UDI\&quot;: \&quot;10000\&quot;, \&quot;event_time\&quot;: \&quot;2026-11-30 12:50:00\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;source\&quot;: \&quot;AI4I_2020_Predictive_Maintenance_Dataset/synthetic_teaching_copy\&quot;, \&quot;is_teaching_synthetic\&quot;: \&quot;TRUE\&quot;}, \&quot;top3_same_model\&quot;: [{\&quot;equipment_id\&quot;: \&quot;EQ-C4-006\&quot;, \&quot;avg_process_temp_k\&quot;: 308.2}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-009\&quot;, \&quot;avg_process_temp_k\&quot;: 308.13}, {\&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;avg_process_temp_k\&quot;: 308.09}], \&quot;retrieval_level\&quot;: \&quot;严格匹配\&quot;, \&quot;escalate\&quot;: false}&quot;
+      }
+    ],
+    &quot;isError&quot;: false
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#16</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.678</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 9,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;create_work_order_draft&quot;,
+    &quot;arguments&quot;: {
+      &quot;required_fields&quot;: {
+        &quot;equipment_id&quot;: &quot;EQ-C4-003&quot;,
+        &quot;station&quot;: &quot;C4-03工位&quot;,
+        &quot;model&quot;: &quot;IM-200T&quot;,
+        &quot;fault_code&quot;: &quot;HDF&quot;,
+        &quot;symptom&quot;: &quot;散热失效报警&quot;,
+        &quot;manual_ref&quot;: &quot;MN-EQ-C4-003 §HDF&quot;
+      },
+      &quot;critical_fields&quot;: [
+        &quot;equipment_id&quot;,
+        &quot;fault_code&quot;,
+        &quot;manual_ref&quot;
+      ]
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#17</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.678</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 9,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;ok\&quot;, \&quot;draft\&quot;: {\&quot;draft_id\&quot;: \&quot;DRAFT-20261130141750\&quot;, \&quot;status\&quot;: \&quot;DRAFT\&quot;, \&quot;created_at\&quot;: \&quot;2026-11-30 14:17:50\&quot;, \&quot;equipment_id\&quot;: \&quot;EQ-C4-003\&quot;, \&quot;station\&quot;: \&quot;C4-03工位\&quot;, \&quot;model\&quot;: \&quot;IM-200T\&quot;, \&quot;fault_code\&quot;: \&quot;HDF\&quot;, \&quot;symptom\&quot;: \&quot;散热失效报警\&quot;, \&quot;manual_ref\&quot;: \&quot;MN-EQ-C4-003 §HDF\&quot;}, \&quot;retrieval_level\&quot;: \&quot;人工审批\&quot;, \&quot;escalate\&quot;: false}&quot;
+      }
+    ],
+    &quot;isError&quot;: false
+  }
+}</pre></div><div class="card" style="border-left:3px solid #378ADD;"><div class="head"><span class="idx">#18</span><span class="dir" style="background:#E6F1FB;">→ 客户端 → 服务端 (stdin)</span><span class="time">14:17:50.678</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 10,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;approve_work_order&quot;,
+    &quot;arguments&quot;: {
+      &quot;draft&quot;: {
+        &quot;draft_id&quot;: &quot;DRAFT-20261130141750&quot;,
+        &quot;status&quot;: &quot;DRAFT&quot;,
+        &quot;created_at&quot;: &quot;2026-11-30 14:17:50&quot;,
+        &quot;equipment_id&quot;: &quot;EQ-C4-003&quot;,
+        &quot;station&quot;: &quot;C4-03工位&quot;,
+        &quot;model&quot;: &quot;IM-200T&quot;,
+        &quot;fault_code&quot;: &quot;HDF&quot;,
+        &quot;symptom&quot;: &quot;散热失效报警&quot;,
+        &quot;manual_ref&quot;: &quot;MN-EQ-C4-003 §HDF&quot;
+      },
+      &quot;approver&quot;: null,
+      &quot;work_order_id&quot;: null
+    }
+  }
+}</pre></div><div class="card" style="border-left:3px solid #1D9E75;"><div class="head"><span class="idx">#19</span><span class="dir" style="background:#E1F5EE;">← 服务端 → 客户端 (stdout)</span><span class="time">14:17:50.678</span></div><pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 10,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;rejected\&quot;, \&quot;retrieval_level\&quot;: \&quot;人工审批\&quot;, \&quot;error\&quot;: \&quot;审批人与工单编号必须同时提供\&quot;, \&quot;escalate\&quot;: true}&quot;
+      }
+    ],
+    &quot;isError&quot;: true
+  }
+}</pre></div>
+<div class="foot">服务端 stderr：（无异常输出）</div>
+</div></body></html>

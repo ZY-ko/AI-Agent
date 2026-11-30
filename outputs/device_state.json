@@ -1,0 +1,89 @@
+{
+  "equipment_id": "EQ-C4-003",
+  "fault_code": "HDF",
+  "device_state": "ALARM",
+  "approved": true,
+  "approved_work_order": "MES-WO-20261130-001",
+  "steps": [
+    {
+      "id": "lockout",
+      "name": "断电挂牌",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    },
+    {
+      "id": "check_fan",
+      "name": "检查冷却风扇与散热风道",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    },
+    {
+      "id": "measure_temp",
+      "name": "测量进出风口温差",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    },
+    {
+      "id": "check_oil",
+      "name": "检查液压油温与油位",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    },
+    {
+      "id": "replace_part",
+      "name": "更换散热部件",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    },
+    {
+      "id": "reset_alarm",
+      "name": "复位报警",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    },
+    {
+      "id": "test_run",
+      "name": "试机验证（双人复核）",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    },
+    {
+      "id": "complete",
+      "name": "恢复生产",
+      "status": "pending",
+      "operator": null,
+      "reviewer": null,
+      "at": null,
+      "note": ""
+    }
+  ],
+  "metrics": {
+    "process_temp_k": 308.09,
+    "rotational_speed_rpm": 1500.0,
+    "torque_nm": 40.24,
+    "tool_wear_min": 124.48
+  },
+  "parts_consumed": [],
+  "log": []
+}

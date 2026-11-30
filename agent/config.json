@@ -1,0 +1,36 @@
+{
+  "scenario": "场景一：设备维修助手智能体",
+  "demo_request": "C4车间注塑机报警，请抽出故障排序并给出维修工单。",
+  "workshop_keywords": ["C4车间"],
+  "equipment_type_keywords": ["注塑机", "机床", "注塑设备"],
+  "fault_code_aliases": {
+    "TWF": ["TWF", "刀具磨损"],
+    "HDF": ["HDF", "散热失效", "散热"],
+    "PWF": ["PWF", "功率失效", "功率"],
+    "OSF": ["OSF", "过应变失效", "过应变"],
+    "RNF": ["RNF", "随机故障", "随机"]
+  },
+  "alarm_window_minutes": 15,
+  "mandatory_tool_order": [
+    "get_equipment_master",
+    "query_maintenance_manual",
+    "query_past_work_orders",
+    "check_spare_parts",
+    "tools_asset_summary",
+    "create_work_order_draft",
+    "approve_work_order"
+  ],
+  "retrieval_levels": ["前缀匹配", "严格匹配", "语义相似", "人工查询"],
+  "critical_draft_fields": [
+    "equipment_id", "station", "fault_code", "root_cause",
+    "check_items", "repair_actions", "spare_parts", "source_refs"
+  ],
+  "approval": {
+    "approver": "张工（C4车间设备主管）",
+    "work_order_id": "MES-WO-20261130-001",
+    "require_approver": true,
+    "require_work_order_id": true
+  },
+  "output_sections": ["设备状态", "检查项目", "执行流程"],
+  "data_disclaimer": "运行参数为 AI4I 2020 风格教学模拟合成数据，非真实 CNC 历史记录，不能替代维修知识。"
+}

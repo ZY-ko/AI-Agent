@@ -1,0 +1,158 @@
+{
+  "registry_name": "场景一-设备维修助手工具云台",
+  "version": "1.0.0",
+  "description": "按方案 3.3 节定义的 7 个工具，可直接复制到智能体平台的工具中心/工具云台。描述按'何时用、何时不用、返回什么'编写。",
+  "tools": [
+    {
+      "name": "get_equipment_master",
+      "title": "设备台账查询",
+      "description": "当用户给出设备编号，或给出车间+设备类型（如'C4车间注塑机'）时使用，用于确认设备身份、型号、工位和关键部件。设备不存在或命中多台且无法用当前报警收敛时必须返回错误并转人工，禁止编造设备编号后继续推理。用户只说设备类型而未说车间时不要直接调用。",
+      "risk_level": "read",
+      "approval_required": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "equipment_id": {"type": "string", "description": "设备编号，如 EQ-C4-003；与 workshop/equipment_type 二选一", "examples": ["EQ-C4-003"]},
+          "workshop": {"type": "string", "description": "车间，如 C4车间", "examples": ["C4车间"]},
+          "equipment_type": {"type": "string", "description": "设备类型关键词，如 注塑机", "examples": ["注塑机"]}
+        },
+        "additionalProperties": false
+      },
+      "returns": "status(ok/ambiguous/not_found)、data 或 candidates、retrieval_level、escalate",
+      "example_input": {"workshop": "C4车间", "equipment_type": "注塑机"}
+    },
+    {
+      "name": "query_maintenance_manual",
+      "title": "维修手册检索",
+      "description": "在已确认设备型号与故障码之后调用，返回检查步骤、处理办法、安全事项，结果必须携带手册编号与交底章节。没有型号或故障码时不要调用，避免泛化检索。检索不到时转人工，不得凭经验生成检查步骤。",
+      "risk_level": "read",
+      "approval_required": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {"type": "string", "description": "设备型号，如 IM-200T", "examples": ["IM-200T"]},
+          "fault_code": {"type": "string", "enum": ["TWF", "HDF", "PWF", "OSF", "RNF"], "description": "故障码"},
+          "symptom": {"type": "string", "description": "故障现象文本，仅在无故障码时作为语义相似检索条件"}
+        },
+        "additionalProperties": false
+      },
+      "returns": "status、sections[]（含 manual_id、section、check_steps、repair_action、safety_notice、handover_section）、retrieval_level",
+      "example_input": {"model": "IM-200T", "fault_code": "HDF"}
+    },
+    {
+      "name": "query_past_work_orders",
+      "title": "历史工单检索",
+      "description": "在已确认设备编号后调用，用于生成带相似度和来源的故障排序。equipment_id 为必填，缺失时工具必须拒绝。只给故障码而没有设备编号时，不要调用本工具。",
+      "risk_level": "read",
+      "approval_required": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "equipment_id": {"type": "string", "description": "设备编号（必填）", "examples": ["EQ-C4-003"]},
+          "fault_code": {"type": "string", "enum": ["TWF", "HDF", "PWF", "OSF", "RNF"], "description": "故障码，可选；用于同故障过滤"},
+          "model": {"type": "string", "description": "型号；当该设备无同故障工单时，用于同型号前缀匹配"}
+        },
+        "required": ["equipment_id"],
+        "additionalProperties": false
+      },
+      "returns": "status、orders[]（按 similarity 降序，含 order_id、root_cause、source）、retrieval_level",
+      "example_input": {"equipment_id": "EQ-C4-003", "fault_code": "HDF", "model": "IM-200T"}
+    },
+    {
+      "name": "check_spare_parts",
+      "title": "备件库存核对",
+      "description": "在从手册或历史工单拿到候选备件编号后调用，核对数量、库位、安全库存并给出替代品。用户只问故障原因而未涉及维修动作时不必调用。库存不足时只给替代建议，不得擅自承诺发货。",
+      "risk_level": "read",
+      "approval_required": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "part_ids": {"type": "array", "items": {"type": "string"}, "description": "备件编号列表，如 SP-012", "examples": [["SP-012", "SP-013"]]}
+        },
+        "required": ["part_ids"],
+        "additionalProperties": false
+      },
+      "returns": "items[]（part_id、qty、safety_stock、bin_location、status、substitute、source）",
+      "example_input": {"part_ids": ["SP-012"]}
+    },
+    {
+      "name": "tools_asset_summary",
+      "title": "运行参数汇总与同型对比",
+      "description": "在需要运行参数证据或需要定位当前报警时调用，汇总温度、转速、扭矩、刀具磨损，并给出同型号 top-3 对比。返回中的 source 与 is_teaching_synthetic 必须在回答中声明：这是教学模拟合成数据，不是真实 CNC 历史数据。",
+      "risk_level": "read",
+      "approval_required": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "equipment_id": {"type": "string", "description": "设备编号（必填）", "examples": ["EQ-C4-003"]},
+          "model": {"type": "string", "description": "型号，用于同型号 top-3"}
+        },
+        "required": ["equipment_id"],
+        "additionalProperties": false
+      },
+      "returns": "record_count、summary（avg/min/max）、latest（UDI、event_time、fault_code、source）、top3_same_model",
+      "example_input": {"equipment_id": "EQ-C4-003", "model": "IM-200T"}
+    },
+    {
+      "name": "create_work_order_draft",
+      "title": "创建维修工单草稿",
+      "description": "仅当设备编号、工位、故障码、根因、检查项目、维修动作、备件、依据来源等关键字段齐全时调用，生成状态为 DRAFT 的草稿。关键字段缺失必须拒绝。本工具不写入 MES，不要用它完成审批。",
+      "risk_level": "write_draft",
+      "approval_required": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "required_fields": {
+            "type": "object",
+            "description": "工单内容，必须包含 equipment_id、station、fault_code、root_cause、check_items、repair_actions、spare_parts、source_refs",
+            "properties": {
+              "equipment_id": {"type": "string"},
+              "station": {"type": "string"},
+              "fault_code": {"type": "string"},
+              "root_cause": {"type": "string"},
+              "check_items": {"type": "array", "items": {"type": "string"}},
+              "repair_actions": {"type": "string"},
+              "spare_parts": {"type": "array", "items": {"type": "object"}},
+              "source_refs": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["equipment_id", "station", "fault_code", "root_cause", "check_items", "repair_actions", "spare_parts", "source_refs"]
+          },
+          "critical_fields": {"type": "array", "items": {"type": "string"}, "description": "关键字段白名单，来自 config.json"}
+        },
+        "required": ["required_fields", "critical_fields"],
+        "additionalProperties": false
+      },
+      "returns": "status、draft（draft_id、status=DRAFT、created_at）或 missing 字段列表",
+      "example_input": {"required_fields": {"equipment_id": "EQ-C4-003", "station": "C4-03", "fault_code": "HDF", "root_cause": "散热风道积灰", "check_items": ["检查冷却风扇与散热风道"], "repair_actions": "清灰/更换冷却风扇", "spare_parts": [], "source_refs": ["台账 EQ-C4-003"]}, "critical_fields": ["equipment_id", "station", "fault_code"]}
+    },
+    {
+      "name": "approve_work_order",
+      "title": "审批并写入 MES",
+      "description": "高风险写操作。仅在用户明确表示审批通过、且 approver 与 work_order_id 同时存在时调用；任一缺失必须拒绝并不得写入。平台侧必须把本工具设为'需人工确认/审批工具'，执行前展示将要写入的工单内容。调用成功后写入模拟 MES 并留下审计日志。",
+      "risk_level": "write_production",
+      "approval_required": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "draft": {"type": "object", "description": "create_work_order_draft 返回的草稿对象"},
+          "approver": {"type": "string", "description": "审批人（必填），如 张工（C4车间设备主管）"},
+          "work_order_id": {"type": "string", "description": "正式工单编号（必填），如 MES-WO-20261130-001"}
+        },
+        "required": ["draft", "approver", "work_order_id"],
+        "additionalProperties": false
+      },
+      "returns": "status(POSTED/rejected)、entry（审计记录）或 error",
+      "example_input": {"draft": {"draft_id": "DRAFT-20261130130240"}, "approver": "张工（C4车间设备主管）", "work_order_id": "MES-WO-20261130-001"}
+    }
+  ],
+  "orchestration": {
+    "call_order": ["get_equipment_master", "query_maintenance_manual", "query_past_work_orders", "check_spare_parts", "tools_asset_summary", "create_work_order_draft", "approve_work_order"],
+    "retrieval_levels": ["前缀匹配", "严格匹配", "语义相似", "人工查询"],
+    "stop_conditions": [
+      "设备不存在或无法唯一确定 → 转人工，不生成工单",
+      "故障码缺失 → 转人工，不生成工单",
+      "关键字段不全 → 拒绝生成草稿",
+      "未审批或审批人/工单编号缺失 → 不写入 MES"
+    ]
+  }
+}

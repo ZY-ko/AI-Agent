@@ -1,0 +1,56 @@
+[
+  {
+    "seq": 1,
+    "at": "2026-11-30 14:40:55",
+    "event": "conversation.created",
+    "detail": "新建会话：维修",
+    "actor": null,
+    "conversation_id": "CONV-20261130144055-001",
+    "work_order_id": null
+  },
+  {
+    "seq": 2,
+    "at": "2026-11-30 14:40:55",
+    "event": "workorder.draft_created",
+    "detail": "生成草稿 DRAFT-20261130144055",
+    "actor": null,
+    "conversation_id": "CONV-20261130144055-001",
+    "work_order_id": "DRAFT-20261130144055"
+  },
+  {
+    "seq": 3,
+    "at": "2026-11-30 14:40:55",
+    "event": "chat.completed",
+    "detail": "会话 CONV-20261130144055-001 处理报修：维修；设备 EQ-C4-003",
+    "actor": null,
+    "conversation_id": "CONV-20261130144055-001",
+    "work_order_id": null
+  },
+  {
+    "seq": 4,
+    "at": "2026-11-30 14:48:42",
+    "event": "conversation.created",
+    "detail": "新建会话：设备故障排查一下问题",
+    "actor": null,
+    "conversation_id": "CONV-20261130144842-002",
+    "work_order_id": null
+  },
+  {
+    "seq": 5,
+    "at": "2026-11-30 14:48:43",
+    "event": "workorder.draft_created",
+    "detail": "生成草稿 DRAFT-20261130144843",
+    "actor": null,
+    "conversation_id": "CONV-20261130144842-002",
+    "work_order_id": "DRAFT-20261130144843"
+  },
+  {
+    "seq": 6,
+    "at": "2026-11-30 14:48:43",
+    "event": "chat.completed",
+    "detail": "会话 CONV-20261130144842-002 处理报修：设备故障排查一下问题；设备 EQ-C4-003",
+    "actor": null,
+    "conversation_id": "CONV-20261130144842-002",
+    "work_order_id": null
+  }
+]

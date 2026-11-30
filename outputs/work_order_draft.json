@@ -1,0 +1,78 @@
+{
+  "draft_id": "DRAFT-20261130143927",
+  "status": "DRAFT",
+  "created_at": "2026-11-30 14:39:27",
+  "equipment_id": "EQ-C4-003",
+  "equipment_name": "注塑机",
+  "model": "IM-200T",
+  "workshop": "C4车间",
+  "station": "C4-03",
+  "fault_code": "HDF",
+  "root_cause": "散热风道积灰",
+  "check_items": [
+    "检查冷却风扇与散热风道",
+    "测量进出风口温差",
+    "检查液压油温与油位"
+  ],
+  "repair_actions": "清灰/更换冷却风扇，复核散热风道，必要时补充液压油",
+  "safety_notice": "断电挂牌后再开盖；高温料筒需冷却至 60℃ 以下；试机须两人复核",
+  "spare_parts": [
+    {
+      "part_id": "SP-012",
+      "part_name": "冷却风扇",
+      "qty": 2,
+      "unit": "件",
+      "safety_stock": 5,
+      "bin_location": "备件库-A-03-02",
+      "status": "insufficient",
+      "substitute": "SP-013",
+      "source": "教学模拟_备件库存"
+    }
+  ],
+  "similarity_ranking": [
+    {
+      "order_id": "WO-HDF-01",
+      "equipment_id": "EQ-C4-003",
+      "fault_code": "HDF",
+      "root_cause": "散热风道积灰",
+      "repair_action": "清灰/更换冷却风扇，复核散热风道，必要时补充液压油",
+      "spare_part_id": "SP-012",
+      "order_date": "2026-11-23",
+      "result": "已关闭",
+      "similarity": 0.996,
+      "source": "教学模拟_历史工单"
+    },
+    {
+      "order_id": "WO-HDF-02",
+      "equipment_id": "EQ-C4-003",
+      "fault_code": "HDF",
+      "root_cause": "冷却风扇轴承卡滞",
+      "repair_action": "清灰/更换冷却风扇，复核散热风道，必要时补充液压油",
+      "spare_part_id": "SP-012",
+      "order_date": "2026-11-16",
+      "result": "已关闭",
+      "similarity": 0.992,
+      "source": "教学模拟_历史工单"
+    },
+    {
+      "order_id": "WO-HDF-03",
+      "equipment_id": "EQ-C4-003",
+      "fault_code": "HDF",
+      "root_cause": "液压油位偏低",
+      "repair_action": "清灰/更换冷却风扇，复核散热风道，必要时补充液压油",
+      "spare_part_id": "SP-012",
+      "order_date": "2026-11-09",
+      "result": "已关闭",
+      "similarity": 0.988,
+      "source": "教学模拟_历史工单"
+    }
+  ],
+  "source_refs": [
+    "台账 EQ-C4-003 (v2026-11)",
+    "手册 MN-EQ-C4-003 §HDF-故障处理",
+    "交底章节 EQ-C4-003 维修手册·HDF 章节",
+    "历史工单 WO-HDF-01 相似度0.996",
+    "运行参数 UDI 10000"
+  ],
+  "data_disclaimer": "运行参数为 AI4I 2020 风格教学模拟合成数据，非真实 CNC 历史记录，不能替代维修知识。"
+}

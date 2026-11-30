@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设备维修助手 · 工作台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">维</div>
+      <h1>设备维修助手</h1>
+      <div class="sub">场景一 · 智能体工作台</div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="group">工作区</div>
+      <a href="#/overview" data-v="overview"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>概览</span></a>
+      <a href="#/chat" data-v="chat"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3.5h12v8H6l-3 2v-2H2z"/></svg><span>智能体会话</span></a>
+      <a href="#/workorders" data-v="workorders"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2h8v12H4z"/><path d="M6 5h4M6 8h4M6 11h3"/></svg><span>工单中心</span></a>
+      <a href="#/device" data-v="device"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg><span>设备实操</span></a>
+      <div class="group">资源库</div>
+      <a href="#/equipment" data-v="equipment"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="4" width="12" height="9" rx="1"/><path d="M5 4V2h6v2"/></svg><span>设备台账</span></a>
+      <a href="#/parts" data-v="parts"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 5l6-3 6 3v6l-6 3-6-3z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span>备件库存</span></a>
+      <a href="#/manual" data-v="manual"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 2h10v12H3z"/><path d="M5 5h6M5 8h6M5 11h4"/></svg><span>维修手册</span></a>
+      <a href="#/tools" data-v="tools"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 2a4 4 0 00-5 5l-3 3 2 2 3-3a4 4 0 005-5z"/></svg><span>工具管理</span></a>
+      <div class="group">系统</div>
+      <a href="#/audit" data-v="audit"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2h8v12H4z"/><path d="M6 5h4M6 8h4M6 11h4"/></svg><span>审计日志</span></a>
+    </nav>
+    <div class="side-foot">教学模拟数据 · 本地工作台</div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="crumb">工作台 / <b id="crumb">概览</b></div>
+      <div class="spacer"></div>
+      <div class="pill" id="topStatus">状态加载中…</div>
+      <div class="pill">EQ-C4-003</div>
+    </header>
+    <main class="content" id="content">
+
+      <!-- 概览 -->
+      <section class="view" id="v-overview">
+        <div class="page-head"><h2>概览</h2><p>设备、工单、会话与审计的总体状态。所有数据来自本地工作台持久化存储。</p></div>
+        <div class="grid g4" id="kpis"></div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card"><h3><span class="bar"></span>最近动态</h3><div id="recentAudit" class="scroll"></div></div>
+          <div class="card"><h3><span class="bar" style="background:var(--amber)"></span>快速开始</h3>
+            <p style="font-size:13px;color:var(--muted);margin:0 0 14px">从一条报修请求开始，观察智能体调用工具、生成工单并完成审批。</p>
+            <div class="row"><button class="btn primary" onclick="location.hash='#/chat'">打开智能体会话</button>
+            <button class="btn" onclick="location.hash='#/device'">查看设备实操</button></div>
+            <div style="margin-top:16px;padding:12px;background:var(--surface-2);border-radius:8px;font-size:12px;color:var(--muted)">
+              演示请求：<span class="mono">C4车间注塑机报警，请抽出故障排序并给出维修工单。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 会话 -->
+      <section class="view" id="v-chat">
+        <div class="page-head"><h2>智能体会话</h2><p>每个会话的消息、工具调用与工单草稿都会持久保存，可随时回看。</p></div>
+        <div class="chat-wrap">
+          <div class="card" style="margin:0">
+            <h3><span class="bar"></span>会话列表</h3>
+            <div class="row" style="margin-bottom:12px"><button class="btn primary sm" id="newConv">新建会话</button></div>
+            <ul class="conv-list" id="convList"></ul>
+          </div>
+          <div class="card chat-box" style="margin:0">
+            <div class="chat-log" id="chatLog"><div class="empty">选择或新建一个会话，输入报修请求开始。</div></div>
+            <div class="chat-input">
+              <div class="rowalign">
+                <textarea class="inp" id="chatText" placeholder="输入报修请求，例如：C4车间注塑机报警，请抽出故障排序并给出维修工单。"></textarea>
+                <button class="btn primary" id="sendBtn">发送</button>
+              </div>
+              <div class="msgline" id="chatMsg"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 工单 -->
+      <section class="view" id="v-workorders">
+        <div class="page-head"><h2>工单中心</h2><p>草稿由会话生成；审批人 + 工单编号齐全后才可写入 MES。</p></div>
+        <div class="card"><h3><span class="bar"></span>工单列表</h3><div class="scroll" id="woList"></div></div>
+        <div class="card"><h3><span class="bar" style="background:var(--amber)"></span>审批操作</h3>
+          <div class="form-grid" style="grid-template-columns:1.4fr 1fr 1fr auto">
+            <div><label class="field">草稿编号</label><input class="inp" id="apDraft" placeholder="从列表点「审批」自动填入"></div>
+            <div><label class="field">审批人</label><input class="inp" id="apApprover" placeholder="留空则拒绝"></div>
+            <div><label class="field">工单编号</label><input class="inp" id="apWoId" placeholder="留空则拒绝"></div>
+            <button class="btn primary" id="apBtn">审批并写入 MES</button>
+          </div>
+          <div class="msgline" id="apMsg"></div>
+        </div>
+        <div class="card"><h3><span class="bar" style="background:var(--green)"></span>MES 写入记录</h3><div id="mesList"></div></div>
+      </section>
+
+      <!-- 设备实操 -->
+      <section class="view" id="v-device">
+        <div class="page-head"><h2>设备实操</h2><p>对 EQ-C4-003 执行现场维修闭环。仿真环境，不连接真实 PLC；门禁与留痕规则与真机一致。</p></div>
+        <div id="devBanner" class="banner gate">加载中…</div>
+        <div class="grid g2">
+          <div class="card"><h3><span class="bar"></span>设备状态 <span id="devBadge" class="state-badge">ALARM</span></h3>
+            <div class="metrics" id="devMetrics"></div>
+            <div style="margin-top:12px;font-size:12px;color:var(--muted)">报警码 <span class="mono" id="devFault">HDF</span> ｜ 审批工单 <span class="mono" id="devWo">未审批</span></div>
+          </div>
+          <div class="card"><h3><span class="bar" style="background:var(--purple)"></span>操作进度</h3>
+            <ul class="steps" id="devSteps"></ul>
+          </div>
+        </div>
+        <div class="card"><h3><span class="bar" style="background:var(--amber)"></span>执行操作</h3>
+          <div class="form-grid">
+            <div><label class="field">操作人</label><input class="inp" id="devOp" placeholder="如：李工"></div>
+            <div><label class="field">复核人（试机时必填且不同）</label><input class="inp" id="devRv" placeholder="如：王工"></div>
+            <div><label class="field">备件</label><select class="inp" id="devPart">
+              <option value="SP-012">SP-012 冷却风扇（库存 2 &lt; 安全 5）</option>
+              <option value="SP-013">SP-013 替代品（库存 24）</option></select></div>
+            <button class="btn primary" id="devNext">执行下一步</button>
+          </div>
+          <div class="msgline" id="devMsg"></div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="devReset">重置仿真</button></div>
+        </div>
+        <div class="card"><h3><span class="bar" style="background:var(--green)"></span>现场操作日志</h3><div class="scroll" id="devLog"></div></div>
+      </section>
+
+      <!-- 台账 -->
+      <section class="view" id="v-equipment">
+        <div class="page-head"><h2>设备台账</h2><p>设备身份、型号、工位与版本信息，智能体据此定位设备。</p></div>
+        <div class="card"><h3><span class="bar"></span>设备清单</h3><div class="scroll" id="eqList"></div></div>
+      </section>
+
+      <!-- 备件 -->
+      <section class="view" id="v-parts">
+        <div class="page-head"><h2>备件库存</h2><p>库存低于安全库存的备件会高亮，并给出替代品。</p></div>
+        <div class="card"><h3><span class="bar"></span>库存清单</h3><div class="scroll" id="partList"></div></div>
+      </section>
+
+      <!-- 手册 -->
+      <section class="view" id="v-manual">
+        <div class="page-head"><h2>维修手册</h2><p>按机型与故障码检索检查步骤、处理办法、安全事项与交底章节。</p></div>
+        <div class="card"><h3><span class="bar"></span>手册章节</h3>
+          <div class="row" style="margin-bottom:12px"><input class="inp" id="manualSearch" style="max-width:320px" placeholder="搜索故障码 / 机型 / 设备号"></div>
+          <div class="scroll" id="manualList"></div></div>
+      </section>
+
+      <!-- 工具 -->
+      <section class="view" id="v-tools">
+        <div class="page-head"><h2>工具管理</h2><p>7 个智能体工具的名称、用途、参数与风险级别。写操作需人工审批。</p></div>
+        <div class="grid g2" id="toolList"></div>
+      </section>
+
+      <!-- 审计 -->
+      <section class="view" id="v-audit">
+        <div class="page-head"><h2>审计日志</h2><p>跨会话、跨模块的统一操作记录，按时间倒序。</p></div>
+        <div class="card"><h3><span class="bar"></span>全部记录</h3><div class="scroll" id="auditList"></div></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
